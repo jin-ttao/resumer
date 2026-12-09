@@ -24,8 +24,9 @@ var BadgeANSI = map[string]string{
 }
 
 const (
-	FirstPromptWidth = 78
-	AuxWidth         = 46
+	FirstPromptWidth   = 78
+	AuxWidth           = 46
+	PromptPreviewWidth = 30
 )
 
 func noColor() bool {
@@ -139,7 +140,7 @@ func FullBox(s *session.Session) string {
 		openEnd = 3
 	}
 	for i := 0; i < openEnd; i++ {
-		add("│  [%d] %s", i+1, textutil.Trim(s.Prompts[i].Text, 350))
+		add("│  [%d] %s", i+1, textutil.Trim(s.Prompts[i].Text, PromptPreviewWidth))
 	}
 	lastStart := len(s.Prompts) - 2
 	if lastStart < openEnd {
@@ -149,7 +150,7 @@ func FullBox(s *session.Session) string {
 		lines = append(lines, "│")
 		lines = append(lines, "│ last prompts")
 		for i := lastStart; i < len(s.Prompts); i++ {
-			add("│  [%d] %s", i-lastStart+1, textutil.Trim(s.Prompts[i].Text, 350))
+			add("│  [%d] %s", i-lastStart+1, textutil.Trim(s.Prompts[i].Text, PromptPreviewWidth))
 		}
 	}
 	lines = append(lines, "└"+bar)
