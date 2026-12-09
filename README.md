@@ -2,6 +2,8 @@
 
 > Browse & resume your Claude Code / Codex sessions — one picker, zero dependencies.
 
+[![CI](https://github.com/jin-ttao/resumer/actions/workflows/ci.yml/badge.svg)](https://github.com/jin-ttao/resumer/actions/workflows/ci.yml)
+
 ![resumer demo](docs/demo.gif)
 
 A single static binary. No Python, no fzf, no setup. Open the picker, see every
