@@ -117,16 +117,13 @@ func FullBox(s *session.Session) string {
 	}
 	if s.Tokens != nil && s.Tokens.Turns > 0 {
 		totalIn := s.Tokens.Input
-		cacheHit := int64(0)
-		if totalIn > 0 {
-			cacheHit = int64(math.Round(float64(s.Tokens.CacheRead) / float64(totalIn) * 100))
-		}
+		cacheHit := cacheHitPercent(s.Tokens)
 		avgIn := int64(0)
 		if s.Tokens.Turns > 0 {
 			avgIn = totalIn / s.Tokens.Turns
 		}
 		add("│ ── tokens ──")
-		add("│ input:          %10s    (cache hit %d%%)", groupedInt(totalIn), cacheHit)
+		add("│ input:          %10s    (cache hit %s)", groupedInt(totalIn), cacheHit)
 		add("│ output:         %10s", groupedInt(s.Tokens.Output))
 		add("│ cache:          %s read / %s created",
 			textutil.FmtTokens(s.Tokens.CacheRead), textutil.FmtTokens(s.Tokens.CacheCreate))
@@ -154,6 +151,19 @@ func FullBox(s *session.Session) string {
 	}
 	lines = append(lines, "└"+bar)
 	return strings.Join(lines, "\n")
+}
+
+// cacheHitPercent reports cached reads as a share of all input tokens. Provider
+// usage reports uncached input, cache reads, and cache creation separately.
+func cacheHitPercent(tokens *session.TokenUsage) string {
+	if tokens == nil || tokens.Input < 0 || tokens.CacheRead < 0 || tokens.CacheCreate < 0 {
+		return "--"
+	}
+	total := float64(tokens.Input) + float64(tokens.CacheRead) + float64(tokens.CacheCreate)
+	if total == 0 {
+		return "--"
+	}
+	return fmt.Sprintf("%d%%", int64(math.Round(float64(tokens.CacheRead)/total*100)))
 }
 
 // groupedInt formats with thousands separators (Python's {:,}).
