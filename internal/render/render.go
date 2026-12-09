@@ -156,6 +156,104 @@ func FullBox(s *session.Session) string {
 	return strings.Join(lines, "\n")
 }
 
+// WideBox renders session metadata, opening prompts, and recent prompts in
+// three fixed-width columns for wide terminal previews.
+func WideBox(s *session.Session, width int) string {
+	if width < 90 {
+		return FullBox(s)
+	}
+	available := width - 2
+	base, remainder := available/3, available%3
+	widths := []int{base, base, base}
+	for i := 0; i < remainder; i++ {
+		widths[i]++
+	}
+	cwd := s.Cwd
+	if cwd == "" {
+		cwd = "(none)"
+	}
+	meta := []string{
+		"source: " + s.Source,
+		"project: " + s.ProjectLabel,
+		"session id: " + s.SessionID,
+		"started: " + textutil.FmtTS(s.FirstTS, true),
+		"last activity: " + textutil.FmtTS(s.LastTS, true),
+		"duration: " + textutil.FmtDuration(s.FirstTS, s.LastTS),
+		"cwd: " + cwd,
+		fmt.Sprintf("prompts: %d user / %d assistant", len(s.Prompts), s.AsstCount),
+	}
+	if s.Title != "" {
+		meta = append(meta, "title: "+s.Title)
+	}
+	if s.Subtitle != "" {
+		meta = append(meta, "context: "+s.Subtitle)
+	}
+	if s.Tokens != nil {
+		meta = append(meta, "input: "+groupedInt(s.Tokens.Input), "output: "+groupedInt(s.Tokens.Output))
+		meta = append(meta, fmt.Sprintf("cache: %s read / %s created",
+			textutil.FmtTokens(s.Tokens.CacheRead), textutil.FmtTokens(s.Tokens.CacheCreate)))
+	}
+	opening := make([]string, 0, 3)
+	for i := 0; i < len(s.Prompts) && i < 3; i++ {
+		opening = append(opening, fmt.Sprintf("[%d] %s", i+1, textutil.Trim(s.Prompts[i].Text, 30)))
+	}
+	recent := make([]string, 0, 2)
+	start := len(s.Prompts) - 2
+	openEnd := len(s.Prompts)
+	if openEnd > 3 {
+		openEnd = 3
+	}
+	if start < openEnd {
+		start = openEnd
+	}
+	for i := start; i < len(s.Prompts); i++ {
+		recent = append(recent, fmt.Sprintf("[%d] %s", i+1, textutil.Trim(s.Prompts[i].Text, 30)))
+	}
+	return joinWideColumns(
+		wideColumn("metadata", meta, widths[0]),
+		wideColumn("opening prompts", opening, widths[1]),
+		wideColumn("recent prompts", recent, widths[2]),
+	)
+}
+
+func wideColumn(title string, rows []string, width int) []string {
+	inner := width - 1
+	lines := []string{"┌" + strings.Repeat("─", inner), "│" + textutil.PadDisplay(textutil.TrimDisplay(title, inner), inner)}
+	if len(rows) == 0 {
+		rows = []string{"(none)"}
+	}
+	for _, row := range rows {
+		lines = append(lines, "│"+textutil.PadDisplay(textutil.TrimDisplay(row, inner), inner))
+	}
+	lines = append(lines, "└"+strings.Repeat("─", inner))
+	return lines
+}
+
+func joinWideColumns(columns ...[]string) string {
+	maxLines := 0
+	for _, column := range columns {
+		if len(column) > maxLines {
+			maxLines = len(column)
+		}
+	}
+	var lines []string
+	for i := 0; i < maxLines; i++ {
+		var line strings.Builder
+		for j, column := range columns {
+			if j > 0 {
+				line.WriteRune('│')
+			}
+			if i < len(column) {
+				line.WriteString(column[i])
+			} else {
+				line.WriteString(strings.Repeat(" ", textutil.DisplayWidth(column[0])))
+			}
+		}
+		lines = append(lines, line.String())
+	}
+	return strings.Join(lines, "\n")
+}
+
 // groupedInt formats with thousands separators (Python's {:,}).
 func groupedInt(n int64) string {
 	s := fmt.Sprintf("%d", n)

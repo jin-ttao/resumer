@@ -140,7 +140,11 @@ func (m *Model) refreshPreview() {
 		m.preview.SetContent("")
 		return
 	}
-	m.preview.SetContent(render.FullBox(&it.s))
+	if m.width >= 180 {
+		m.preview.SetContent(render.WideBox(&it.s, m.width))
+	} else {
+		m.preview.SetContent(render.FullBox(&it.s))
+	}
 	m.preview.GotoTop()
 }
 
