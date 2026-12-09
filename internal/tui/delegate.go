@@ -90,7 +90,7 @@ func (d rowDelegate) Render(w io.Writer, m list.Model, index int, item list.Item
 	if aux != "" {
 		label += "  " + dimStyle.Render(aux)
 	}
-	row := fmt.Sprintf("%s%s %s %s %s %s  %s",
+	row := fmt.Sprintf("%s%s  %s  %s  %s  %s  %s",
 		cursor, dimStyle.Render(last), badge, rowStyle.Render(proj), marker, dimStyle.Render(tok), label)
 
 	// Clip to the list's width so long rows never wrap and break the layout.
