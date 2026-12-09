@@ -191,6 +191,7 @@ func (p *Provider) parseJSONL(path string) *session.Session {
 	planPath := ""
 	customTitle := ""
 	aiTitle := ""
+	awaySummary := ""
 	tokens := session.TokenUsage{}
 
 	f, err := os.Open(path)
@@ -218,6 +219,14 @@ func (p *Provider) parseJSONL(path string) *session.Session {
 		}
 		switch r.Type {
 		case "system":
+			if r.Subtype == "away_summary" {
+				var summary string
+				if err := json.Unmarshal(r.Content, &summary); err == nil {
+					if summary = strings.TrimSpace(summary); summary != "" {
+						awaySummary = summary
+					}
+				}
+			}
 			if cwd == "" {
 				cwd = r.Cwd
 			}
@@ -310,6 +319,9 @@ func (p *Provider) parseJSONL(path string) *session.Session {
 		title = aiTitle
 	}
 	var subtitleParts []string
+	if awaySummary != "" {
+		subtitleParts = append(subtitleParts, "summary: "+awaySummary)
+	}
 	if planTitle != "" {
 		subtitleParts = append(subtitleParts, planTitle)
 	}
