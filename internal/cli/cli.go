@@ -39,6 +39,7 @@ options:
   --date DATE      YYYY-MM-DD — only sessions active on this date
   --all            no time filter
   --project STR    substring match against project name
+  --grep STR       search user prompts; repeat for AND matching
   --limit N        top N after sort
   --json           list mode only: emit JSON array of sessions
   --full [N]       list mode only: render detailed boxes for top N (default 5)
@@ -49,7 +50,7 @@ options:
 // the subcommand).
 var valueFlags = map[string]bool{
 	"--source": true, "--days": true, "--date": true,
-	"--project": true, "--limit": true,
+	"--project": true, "--limit": true, "--grep": true,
 }
 
 // normalize extracts the optional "list" subcommand and rewrites the
@@ -102,6 +103,11 @@ func Run(argv []string, version string) int {
 		jsonOut     = fs.Bool("json", false, "JSON output (list mode)")
 		full        = fs.Int("full", -1, "detail boxes for top N (list mode)")
 	)
+	var grep []string
+	fs.Func("grep", "search user prompts; repeat for AND matching", func(value string) error {
+		grep = append(grep, value)
+		return nil
+	})
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -124,6 +130,7 @@ func Run(argv []string, version string) int {
 		Date:    *date,
 		AllTime: *all,
 		Project: *project,
+		Grep:    grep,
 		Limit:   *limit,
 		Source:  *source,
 	}

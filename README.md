@@ -40,7 +40,7 @@ Picker keys: `↑↓` browse · `/` filter · `tab` cycle source · `ctrl-s` tog
 `enter` resume · `esc` cancel.
 
 Useful flags (both picker and `list`): `--days N`, `--date YYYY-MM-DD`, `--all`,
-`--project foo`, `--source claude-code|codex`, `--limit N`. List mode adds
+`--project foo`, repeatable `--grep term` (all terms must match user prompts), `--source claude-code|codex`, `--limit N`. List mode adds
 `--json` and `--full [N]`.
 
 ## Providers

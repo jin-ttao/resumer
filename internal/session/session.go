@@ -2,6 +2,8 @@
 // providers, renderers, the TUI, and the exec dispatcher.
 package session
 
+import "strings"
+
 // TokenUsage aggregates assistant-turn usage across a session.
 type TokenUsage struct {
 	Input       int64 `json:"input"`
@@ -43,6 +45,29 @@ type Filters struct {
 	Date    string
 	AllTime bool
 	Project string
+	Grep    []string
 	Limit   int
 	Source  string
+}
+
+// MatchesGrep reports whether every query occurs in at least one user prompt.
+// Queries are case-insensitive and combined with AND semantics.
+func (s Session) MatchesGrep(queries []string) bool {
+	for _, query := range queries {
+		query = strings.ToLower(strings.TrimSpace(query))
+		if query == "" {
+			continue
+		}
+		found := false
+		for _, prompt := range s.Prompts {
+			if strings.Contains(strings.ToLower(prompt.Text), query) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
 }

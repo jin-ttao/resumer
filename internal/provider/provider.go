@@ -124,6 +124,15 @@ func MergedList(f session.Filters) ([]session.Session, error) {
 			out = append(out, ss...)
 		}
 	}
+	if len(f.Grep) > 0 {
+		filtered := out[:0]
+		for _, s := range out {
+			if s.MatchesGrep(f.Grep) {
+				filtered = append(filtered, s)
+			}
+		}
+		out = filtered
+	}
 	SortSessions(out, false)
 	if f.Limit > 0 && len(out) > f.Limit {
 		out = out[:f.Limit]
