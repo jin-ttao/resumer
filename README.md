@@ -28,6 +28,8 @@ go install github.com/jin-ttao/resumer@latest
 
 macOS & Linux (arm64/amd64). Windows is on the roadmap.
 
+See [CHANGELOG.md](CHANGELOG.md) for release history.
+
 ## Usage
 
 ```bash
