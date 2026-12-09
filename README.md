@@ -74,6 +74,8 @@ updates the Homebrew tap.
 
 Roadmap: Gemini provider · Windows support.
 
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
 </details>
 
 ---

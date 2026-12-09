@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible problem
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please search existing issues before opening a new report.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: Include the command and a minimal example if possible.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: resumer version
+      placeholder: Output of `resumer --version`, if available
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and architecture
+      placeholder: e.g. macOS 15, arm64
