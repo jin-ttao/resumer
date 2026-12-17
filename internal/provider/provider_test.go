@@ -4,6 +4,7 @@ import (
 	"sort"
 	"testing"
 
+	"github.com/jin-ttao/resumer/internal/provider/gemini"
 	"github.com/jin-ttao/resumer/internal/session"
 )
 
@@ -19,15 +20,27 @@ func ids(ss []session.Session) []string {
 	return out
 }
 
+func TestGeminiProviderContract(t *testing.T) {
+	p := gemini.New()
+	if p.Name() != "gemini" || p.BadgeANSI() == "" {
+		t.Errorf("unexpected gemini identity: %q / %q", p.Name(), p.BadgeANSI())
+	}
+	Register(p)
+	if Get("gemini") == nil {
+		t.Fatal("gemini provider not registered")
+	}
+}
+
 func TestSortSessionsDescending(t *testing.T) {
 	ss := []session.Session{
 		mk("2026-04-15T01:00:00Z", "claude-code", "a"),
 		mk("2026-04-15T07:00:00Z", "codex", "b"),
 		mk("2026-04-15T03:00:00Z", "claude-code", "c"),
+		mk("2026-04-15T07:00:00Z", "gemini", "d"),
 	}
 	SortSessions(ss, false)
 	got := ids(ss)
-	want := []string{"b", "c", "a"}
+	want := []string{"d", "b", "c", "a"}
 	for i := range want {
 		if got[i] != want[i] {
 			t.Fatalf("descending order = %v, want %v", got, want)
@@ -40,10 +53,11 @@ func TestSortSessionsAscendingIsReverse(t *testing.T) {
 		mk("2026-04-15T01:00:00Z", "claude-code", "a"),
 		mk("2026-04-15T07:00:00Z", "codex", "b"),
 		mk("2026-04-15T03:00:00Z", "claude-code", "c"),
+		mk("2026-04-15T07:00:00Z", "gemini", "d"),
 	}
 	SortSessions(ss, true)
 	got := ids(ss)
-	want := []string{"a", "c", "b"}
+	want := []string{"a", "c", "b", "d"}
 	for i := range want {
 		if got[i] != want[i] {
 			t.Fatalf("ascending order = %v, want %v", got, want)

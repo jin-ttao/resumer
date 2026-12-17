@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -26,8 +27,16 @@ func captureStderr(t *testing.T, fn func()) string {
 func fakeBinDir(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "claude")
-	if err := os.WriteFile(bin, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+	name := "claude"
+	content := "#!/bin/sh\nexit 0\n"
+	if runtime.GOOS == "windows" {
+		// LookPath only needs an executable-looking file here; the star
+		// gate never actually runs it.
+		name = "claude.exe"
+		content = ""
+	}
+	bin := filepath.Join(dir, name)
+	if err := os.WriteFile(bin, []byte(content), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	return dir
@@ -83,6 +92,30 @@ func TestSentinelPresentIsSilent(t *testing.T) {
 	out := captureStderr(t, func() { maybeShowFirstRunStar("claude") })
 	if out != "" {
 		t.Errorf("message must not repeat when sentinel exists, got %q", out)
+	}
+}
+
+func TestGeminiSourceAccepted(t *testing.T) {
+	_, thisFile, _, _ := runtime.Caller(0)
+	root, err := filepath.Abs(filepath.Join(filepath.Dir(thisFile), "..", "..", "tests", "fixtures", "gemini"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("RESUMER_GEMINI_SESSION_ROOT", root)
+	t.Setenv("RESUMER_GEMINI_BIN", "gemini")
+	if code := Run([]string{"list", "--source=gemini", "--all"}, "test"); code != 0 {
+		t.Fatalf("gemini list exit = %d, want 0", code)
+	}
+}
+
+func TestInvalidSourceListsGemini(t *testing.T) {
+	out := captureStderr(t, func() {
+		if code := Run([]string{"list", "--source=nope"}, "test"); code != 2 {
+			t.Errorf("invalid source exit = %d, want 2", code)
+		}
+	})
+	if !strings.Contains(out, "gemini") {
+		t.Errorf("invalid-source error should list gemini: %q", out)
 	}
 }
 

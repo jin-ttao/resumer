@@ -21,6 +21,7 @@ const ansiReset = "\x1b[0m"
 var BadgeANSI = map[string]string{
 	"claude-code": "\x1b[32m", // green
 	"codex":       "\x1b[36m", // cyan
+	"gemini":      "\x1b[35m", // magenta
 }
 
 const (

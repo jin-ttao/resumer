@@ -35,7 +35,11 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	defer os.RemoveAll(tmp)
-	binPath = filepath.Join(tmp, "resumer")
+	binName := "resumer"
+	if runtime.GOOS == "windows" {
+		binName += ".exe"
+	}
+	binPath = filepath.Join(tmp, binName)
 
 	build := exec.Command("go", "build", "-o", binPath, ".")
 	build.Dir = repoRoot
@@ -57,6 +61,10 @@ func fixtureEnv(t *testing.T) []string {
 		"RESUMER_CODEX_SESSION_ROOT=" + filepath.Join(repoRoot, "tests", "fixtures", "codex"),
 		"RESUMER_CODEX_INDEX_FILE=" + filepath.Join(repoRoot, "tests", "fixtures", "codex", "session_index.jsonl"),
 		"RESUMER_CODEX_BIN=codex",
+		// Gemini is exercised by TestGeminiList; keep other scenarios stable
+		// even when the developer machine has a real ~/.gemini/tmp tree.
+		"RESUMER_GEMINI_SESSION_ROOT=" + filepath.Join(os.TempDir(), "resumer-qa-missing-gemini"),
+		"RESUMER_GEMINI_BIN=gemini",
 		// Sentinel pre-burned via XDG redirect so the first-run star message
 		// doesn't interleave with exec assertions.
 		"XDG_STATE_HOME=" + t.TempDir(),
@@ -147,6 +155,29 @@ func TestMissingProvider(t *testing.T) {
 	}
 }
 
+// --- gemini source ---
+
+func TestGeminiList(t *testing.T) {
+	env := fixtureEnv(t)
+	for i, e := range env {
+		if strings.HasPrefix(e, "RESUMER_GEMINI_SESSION_ROOT=") {
+			env[i] = "RESUMER_GEMINI_SESSION_ROOT=" +
+				filepath.Join(repoRoot, "tests", "fixtures", "gemini")
+		}
+	}
+	cmd := exec.Command(binPath, "list", "--source=gemini", "--all")
+	cmd.Env = env
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("gemini list failed: %v", err)
+	}
+	for _, want := range []string{"[gemini]", "gemini-one", "fixture one first prompt"} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("gemini list missing %q: %s", want, out)
+		}
+	}
+}
+
 // --- PTY harness for picker scenarios ---
 
 type ptyRun struct {
@@ -159,6 +190,9 @@ type ptyRun struct {
 
 func startPicker(t *testing.T, env []string, args ...string) *ptyRun {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("PTY-driven integration tests are unsupported on Windows")
+	}
 	cmd := exec.Command(binPath, args...)
 	cmd.Env = env
 	tty, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: 55, Cols: 220})
