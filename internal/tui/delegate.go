@@ -25,6 +25,7 @@ var (
 	badgeStyle = map[string]lipgloss.Style{
 		"claude-code": lipgloss.NewStyle().Foreground(lipgloss.Color("2")), // green
 		"codex":       lipgloss.NewStyle().Foreground(lipgloss.Color("6")), // cyan
+		"gemini":      lipgloss.NewStyle().Foreground(lipgloss.Color("5")), // magenta
 	}
 	dimStyle      = lipgloss.NewStyle().Foreground(lipgloss.Color("8"))
 	selectedStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("13")).Bold(true)
